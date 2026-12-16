@@ -98,14 +98,25 @@ jobs:
 
       - name: Construir en contenedor Debian 13
         run: |
-          docker run --rm --privileged \
-            -v "$PWD":/fuente \
-            -e POLARIS_VERSION="${{ steps.version.outputs.valor }}" \
-            -e POLARIS_EDICION="${{ matrix.edicion }}" \
-            -e POLARIS_ARCH="${{ matrix.arch }}" \
-            -e POLARIS_TRABAJO=/trabajo \
-            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
-            debian:trixie bash /fuente/scripts/ci-build.sh
+          # Un fallo puntual de los espejos de Debian no debe tumbar el
+          # release: se reintenta hasta 3 veces conservando la caché de paquetes.
+          docker volume create polarisos-cache >/dev/null
+          for intento in 1 2 3; do
+            if docker run --rm --privileged \
+                -v "$PWD":/fuente \
+                -v polarisos-cache:/trabajo/cache \
+                -e POLARIS_VERSION="${{ steps.version.outputs.valor }}" \
+                -e POLARIS_EDICION="${{ matrix.edicion }}" \
+                -e POLARIS_ARCH="${{ matrix.arch }}" \
+                -e POLARIS_TRABAJO=/trabajo \
+                -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+                debian:trixie bash /fuente/scripts/ci-build.sh; then
+              exit 0
+            fi
+            echo "::warning::La construcción falló (intento $intento de 3)"
+            sleep 60
+          done
+          exit 1
 
       - name: Verificar tamaño (GitHub limita los archivos de un Release a 2 GiB)
         run: |
