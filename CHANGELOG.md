@@ -5,7 +5,7 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
-## [0.2.0] - Beta
+## [0.2.0] - 2026-12-16
 
 ### Cambiado
 - **Inglés como idioma por defecto** (en_US.UTF-8, teclado `us`, hora UTC).
@@ -48,6 +48,11 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
   procedencia** en cada release; construcción de las 4 imágenes en paralelo.
 
 ### Corregido
+- El SBOM aceptaba solo versiones sin sufijo (`0.0.0-dev.N` fallaba).
+- La prueba de humo no encontraba el kernel versionado de la ISO ni reconocía
+  los mensajes coloreados de systemd; ahora también verifica que la captura
+  del escritorio no esté vacía.
+- La construcción en CI se reintenta si falla un espejo de Debian.
 - `/etc/os-release` mostraba "Debian": live-build lo copiaba como archivo;
   ahora es el enlace estándar al os-release de PolarisOS.
 - Ícono del instalador con el logo de PolarisOS.
@@ -66,3 +71,6 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 - Rendimiento: zram con zstd, earlyoom y límites al registro del sistema.
 - Paquete `polaris-branding`: os-release, fondo, logo y tema por defecto.
 - Construcción reproducible en contenedor y GitHub Actions con publicación de releases.
+
+[Sin publicar]: https://github.com/SharifGiraldoo/PolarisOS/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/SharifGiraldoo/PolarisOS/releases/tag/v0.2.0
