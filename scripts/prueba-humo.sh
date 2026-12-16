@@ -125,5 +125,9 @@ fi
 	grep -E '\[FAILED\]' "$SERIE" | sed 's/^/  /' || echo "  ninguno"
 } | tee "$SALIDA/resumen.txt"
 
-[[ "$ESTADO" == "ok" ]] || error "La prueba de humo falló: ${ESTADO}. Revisa $SERIE"
+if [[ "$ESTADO" != "ok" ]]; then
+	echo "Últimas líneas del puerto serie ($(wc -l < "$SERIE") en total):" >&2
+	tail -n 80 "$SERIE" | sed 's/^/  | /' >&2
+	error "La prueba de humo falló: ${ESTADO}. Revisa $SERIE"
+fi
 echo "Prueba de humo superada. Captura: $SALIDA/escritorio.*"
