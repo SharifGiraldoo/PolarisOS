@@ -39,11 +39,27 @@ limpiar() {
 }
 trap limpiar EXIT
 
+# live-build puede nombrar el kernel /live/vmlinuz o /live/vmlinuz-<versión>
+# (y lo mismo el initrd), así que se buscan los archivos reales por patrón.
+buscar_en_iso() {
+	xorriso -indev "$ISO" -find /live -type f -name "$1" 2>/dev/null \
+		| sed -n "s/^'\(.*\)'$/\1/p" | sort -V | tail -n 1
+}
+
 echo "Extrayendo el kernel y el initrd de $(basename "$ISO")..."
+KERNEL_ISO="$(buscar_en_iso 'vmlinuz*')"
+INITRD_ISO="$(buscar_en_iso 'initrd*')"
+if [[ -z "$KERNEL_ISO" || -z "$INITRD_ISO" ]]; then
+	echo "Contenido de /live en la ISO:" >&2
+	xorriso -indev "$ISO" -ls /live >&2 2>/dev/null || true
+	error "No encontré el kernel o el initrd en /live de la ISO"
+fi
+echo "  kernel: $KERNEL_ISO"
+echo "  initrd: $INITRD_ISO"
 xorriso -osirrox on -indev "$ISO" \
-	-extract /live/vmlinuz "$TMP/vmlinuz" \
-	-extract /live/initrd.img "$TMP/initrd.img" >/dev/null 2>&1 \
-	|| error "No pude extraer /live/vmlinuz e /live/initrd.img de la ISO"
+	-extract "$KERNEL_ISO" "$TMP/vmlinuz" \
+	-extract "$INITRD_ISO" "$TMP/initrd.img" >"$TMP/xorriso.log" 2>&1 \
+	|| { cat "$TMP/xorriso.log" >&2; error "No pude extraer el kernel y el initrd de la ISO"; }
 
 PARAMETROS="boot=live components username=polaris user-fullname=PolarisOS hostname=polarisos"
 PARAMETROS+=" locales=en_US.UTF-8 keyboard-layouts=us timezone=Etc/UTC"
