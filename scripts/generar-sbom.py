@@ -48,7 +48,7 @@ def main():
         return 1
     ruta = sys.argv[1]
     base = os.path.basename(ruta)
-    m = re.match(r"(?P<imagen>.+)-(?P<version>\d+\.\d+\.\d+[^-]*)-(?P<arch>amd64|arm64)\.packages$", base)
+    m = re.match(r"(?P<imagen>.+?)-(?P<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)-(?P<arch>amd64|arm64)\.packages$", base)
     if not m:
         print(f"Nombre inesperado: {base} (se espera <nombre>-<versión>-<arch>.packages)", file=sys.stderr)
         return 1
