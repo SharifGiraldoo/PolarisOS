@@ -80,14 +80,18 @@ qemu-system-x86_64 -m "$RAM" -smp 2 "${ACELERACION[@]}" \
 	-monitor "unix:$TMP/monitor.sock,server,nowait" \
 	-daemonize -pidfile "$TMP/qemu.pid"
 
+# systemd colorea sus mensajes con códigos ANSI ("Started \e[0;1;39mlightdm"),
+# así que se quitan antes de buscar.
+serie_limpia() { sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$SERIE" | tr -d '\r'; }
+
 INICIO=$SECONDS
 ESTADO="tiempo agotado"
 while (( SECONDS - INICIO < TIEMPO_MAX )); do
-	if grep -q 'Kernel panic' "$SERIE"; then
+	if serie_limpia | grep -q 'Kernel panic'; then
 		ESTADO="kernel panic"
 		break
 	fi
-	if grep -Eq 'Started (lightdm\.service|.*Light Display Manager)' "$SERIE"; then
+	if serie_limpia | grep -Eq 'Started lightdm\.service|Reached target graphical\.target|^[[:alnum:]-]+ login:'; then
 		ESTADO="ok"
 		break
 	fi
@@ -96,7 +100,7 @@ done
 DURACION=$(( SECONDS - INICIO ))
 
 if [[ "$ESTADO" == "ok" ]]; then
-	echo "LightDM arrancó en ${DURACION} s. Esperando el escritorio para la captura..."
+	echo "El sistema arrancó en ${DURACION} s. Esperando el escritorio para la captura..."
 	sleep 90
 	python3 - "$TMP/monitor.sock" "$TMP/pantalla.ppm" <<'EOF'
 import socket, sys, time
@@ -110,6 +114,12 @@ EOF
 	if [[ -f "$TMP/pantalla.ppm" ]]; then
 		if command -v convert >/dev/null; then
 			convert "$TMP/pantalla.ppm" "$SALIDA/escritorio.png"
+			# Una pantalla negra o de un solo color tiene desviación casi 0.
+			VARIACION="$(convert "$TMP/pantalla.ppm" -colorspace Gray -format '%[fx:standard_deviation]' info:)"
+			echo "Variación de la captura: ${VARIACION}"
+			if ! awk -v v="$VARIACION" 'BEGIN { exit !(v > 0.02) }'; then
+				ESTADO="pantalla vacía"
+			fi
 		else
 			cp "$TMP/pantalla.ppm" "$SALIDA/escritorio.ppm"
 		fi
@@ -120,9 +130,9 @@ fi
 	echo "ISO:       $(basename "$ISO")"
 	echo "RAM:       ${RAM} MB"
 	echo "Resultado: ${ESTADO}"
-	echo "Tiempo:    ${DURACION} s hasta LightDM"
+	echo "Tiempo:    ${DURACION} s hasta el inicio de sesión"
 	echo "Errores de systemd en el arranque:"
-	grep -E '\[FAILED\]' "$SERIE" | sed 's/^/  /' || echo "  ninguno"
+	serie_limpia | grep -E '\[FAILED\]' | sed 's/^/  /' || echo "  ninguno"
 } | tee "$SALIDA/resumen.txt"
 
 if [[ "$ESTADO" != "ok" ]]; then
