@@ -9,6 +9,14 @@
   <a href="https://github.com/SharifGiraldoo/PolarisOS/actions/workflows/construir-iso.yml">
     <img src="https://github.com/SharifGiraldoo/PolarisOS/actions/workflows/construir-iso.yml/badge.svg" alt="Estado de la construcción">
   </a>
+  <a href="https://github.com/SharifGiraldoo/PolarisOS/releases/tag/v0.2.0">
+    <img src="https://img.shields.io/github/v/release/SharifGiraldoo/PolarisOS?include_prereleases&label=descargar%20ISO&color=2b6cb0" alt="Descargar la ISO">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/SharifGiraldoo/PolarisOS/releases/download/v0.2.0/polarisos-0.2.0-amd64.iso"><strong>⬇ Descargar PolarisOS 0.2.0 (PC de 64 bits, 1,6 GB)</strong></a><br>
+  <sub>Otras ediciones y arquitecturas en <a href="#descargar">Descargar</a>.</sub>
 </p>
 
 <p align="center">
@@ -31,6 +39,7 @@
 - [Características](#características)
 - [Ediciones](#ediciones)
 - [Probar PolarisOS sin instalar](#probar-polarisos-sin-instalar)
+- [Descargar](#descargar)
 - [Construir desde el código](#construir-desde-el-código)
 - [Contribuir](#contribuir)
 - [Licencia](#licencia)
@@ -170,7 +179,7 @@ también para ARM de 64 bits (`arm64`).
 
 ## Probar PolarisOS sin instalar
 
-1. Descarga la ISO desde **[Releases](https://github.com/SharifGiraldoo/PolarisOS/releases)**.
+1. Descarga la ISO (ver [Descargar](#descargar)).
 2. Grábala en una memoria USB de 4 GB o más con
    [balenaEtcher](https://etcher.balena.io/), [Ventoy](https://www.ventoy.net/)
    o, en Linux, con GNOME Disks ("Restaurar imagen de disco").
@@ -184,12 +193,29 @@ La sesión live no modifica tu disco: puedes probar todo sin riesgo.
 
 ## Descargar
 
-Descarga la última ISO desde **[Releases](https://github.com/SharifGiraldoo/PolarisOS/releases)** y verifícala:
+**Versión actual: 0.2.0 (beta)**. [Notas de la versión](https://github.com/SharifGiraldoo/PolarisOS/releases/tag/v0.2.0).
+
+| Edición | Equipo | Descarga | Tamaño |
+|---|---|---|---|
+| **PolarisOS** | PC de 64 bits (BIOS y UEFI) | [polarisos-0.2.0-amd64.iso](https://github.com/SharifGiraldoo/PolarisOS/releases/download/v0.2.0/polarisos-0.2.0-amd64.iso) | 1,6 GB |
+| **PolarisOS Edu** | PC de 64 bits (BIOS y UEFI) | [polarisos-edu-0.2.0-amd64.iso](https://github.com/SharifGiraldoo/PolarisOS/releases/download/v0.2.0/polarisos-edu-0.2.0-amd64.iso) | 1,8 GB |
+| **PolarisOS Maker** | PC de 64 bits (BIOS y UEFI) | [polarisos-maker-0.2.0-amd64.iso](https://github.com/SharifGiraldoo/PolarisOS/releases/download/v0.2.0/polarisos-maker-0.2.0-amd64.iso) | 1,9 GB |
+| **PolarisOS** | ARM de 64 bits (UEFI) | [polarisos-0.2.0-arm64.iso](https://github.com/SharifGiraldoo/PolarisOS/releases/download/v0.2.0/polarisos-0.2.0-arm64.iso) | 1,6 GB |
+
+Sumas de verificación: [SHA256SUMS](https://github.com/SharifGiraldoo/PolarisOS/releases/download/v0.2.0/SHA256SUMS). Cada imagen tiene
+además su SBOM (`.cdx.json`) y su lista de paquetes en la
+[página del Release](https://github.com/SharifGiraldoo/PolarisOS/releases/tag/v0.2.0).
+
+> Las ISO no están en el árbol de archivos del repositorio porque GitHub no
+> admite archivos de más de 100 MB en Git; se publican como archivos del
+> Release, que es el lugar previsto para descargas grandes (hasta 2 GiB).
+
+Verifica la descarga antes de usarla:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-gpg --verify SHA256SUMS.asc SHA256SUMS
 gh attestation verify polarisos-*.iso --repo SharifGiraldoo/PolarisOS
+gpg --verify SHA256SUMS.asc SHA256SUMS   # cuando el Release incluya la firma
 ```
 
 ## Construir desde el código
